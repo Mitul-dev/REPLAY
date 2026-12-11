@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d49">
+  <title>Replay · Historical alert desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/desk.css">
+  <script src="/static/desk.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="bar">
+    <a class="brand" href="/" aria-label="Replay home"><span class="mark" aria-hidden="true"></span>Replay</a>
+    <nav aria-label="Main navigation"><a href="/" aria-current="page">Replay desk</a><a href="/docs">API reference</a></nav>
+  </div></header>
+  <main>
+    <div class="heading"><h1>Historical alert desk</h1><p>Replay the screener with the prices it had received by a chosen time.</p></div>
+    <div class="workspace">
+      <aside>
+        <h2>Replay settings</h2>
+        <form id="controls">
+          <label for="day">Trading date</label>
+          <input id="day" type="date" value="2026-12-01" required>
+          <label for="cutoff">Replay cutoff <span>IST</span></label>
+          <input id="cutoff" type="datetime-local" step="1" value="2026-12-01T18:45:00" required>
+          <fieldset><legend>DEMO cutoffs</legend><div class="presets">
+            <button type="button" data-time="18:30:00">6:30 PM</button>
+            <button type="button" data-time="18:45:00">6:45 PM</button>
+          </div></fieldset>
+          <button type="submit" class="primary">Run replay</button>
+          <button type="button" class="secondary" id="queue" hidden>Queue background replay</button>
+        </form>
+        <p id="status" role="status" aria-live="polite"></p>
+        <a id="job-link" hidden>View job record</a>
+      </aside>
+      <section class="inspection" aria-labelledby="inspect-title">
+        <div class="panel-heading"><h2 id="inspect-title">Revision inspector</h2><span class="rule">Rule · Close &gt; ₹100</span></div>
+        <div id="inspection-empty">Run a replay to inspect a revision.</div>
+        <div id="inspection-data" hidden>
+          <div class="quote"><div><strong id="ticker"></strong><span id="price"></span></div><span class="signal" id="signal"></span></div>
+          <div class="plot"><canvas id="chart" role="img" aria-label="Visible closing price revisions"></canvas></div>
+          <div class="facts"><div><span>Source revision</span><strong id="version"></strong></div><div><span>Received (IST)</span><strong id="receipt"></strong></div></div>
+          <details><summary>Inspect feed receipts</summary><div id="receipts"></div></details>
+        </div>
+      </section>
+    </div>
+    <section class="screen" aria-labelledby="screen-title">
+      <div class="panel-heading"><h2 id="screen-title">Screen results</h2><span id="counts"></span></div>
+      <p id="screen-time"></p>
+      <div class="scroll"><table><thead><tr><th scope="col">Symbol</th><th scope="col">Close</th><th scope="col">Revision</th><th scope="col">Decision</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p id="no-rows" hidden>No prices had arrived for this trading date by the selected cutoff.</p>
+    </section>
+  </main>
+</body>
+</html>

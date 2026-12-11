@@ -1,0 +1,33 @@
+name: Replay CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the API and worker containers
+        run: docker compose build
+      - name: Start PostgreSQL, seed DEMO, and start the worker
+        run: docker compose up --no-build --wait --wait-timeout 120
+      - name: Run pytest against PostgreSQL
+        run: docker compose exec -T api python -m pytest -q
+      - name: Replay both cutoffs and wait for a background job
+        run: python3 .github/scripts/smoke.py
+      - name: Check the public read-only configuration
+        env:
+          REPLAY_READ_ONLY: "1"
+        run: |
+          docker compose up --no-build --wait --wait-timeout 120
+          python3 .github/scripts/smoke.py --read-only
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop containers and remove the CI test volume
+        if: always()
+        run: docker compose down --volumes

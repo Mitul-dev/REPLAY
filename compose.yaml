@@ -1,0 +1,45 @@
+x-database-url: &database-url postgresql://replay:replay_demo@db:5432/replay
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: replay
+      POSTGRES_PASSWORD: replay_demo
+      POSTGRES_DB: replay
+    volumes:
+      - replay_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "replay", "-d", "replay"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    environment:
+      REPLAY_DATABASE_URL: *database-url
+      REPLAY_READ_ONLY: "${REPLAY_READ_ONLY:-0}"
+      REPLAY_WRITE_TOKEN: "${REPLAY_WRITE_TOKEN:-}"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${REPLAY_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+
+  worker:
+    build: .
+    command: ["python", "-m", "replay.worker"]
+    environment:
+      REPLAY_DATABASE_URL: *database-url
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  replay_data:

@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!requirements-dev.txt
+!replay/
+!replay/**
+!benchmarks/
+!benchmarks/**
+!tests/
+!tests/**
+**/__pycache__/
+**/*.pyc
